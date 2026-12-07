@@ -16,6 +16,11 @@
       "automerge": true
     },
     {
+      "description": "Base images end up in the production image: commit them as fix so release-please cuts a release (chore commits do not)",
+      "matchManagers": ["dockerfile"],
+      "semanticCommitType": "fix"
+    },
+    {
       "description": "Lock file maintenance refreshes transitive dependencies that are always newer than 3 days, so the release age check would never pass",
       "matchUpdateTypes": ["lockFileMaintenance"],
       "minimumReleaseAge": null

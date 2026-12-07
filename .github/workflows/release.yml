@@ -1,0 +1,43 @@
+name: Release
+
+# release-please keeps a "chore: release X.Y.Z" PR up to date from the
+# conventional commits merged on main (fix/feat bump the version, chore/ci/docs
+# do not). Merging that PR creates the vX.Y.Z tag and GitHub release; the tag
+# push runs the CI/CD Pipeline, which publishes the X.Y.Z image. Renovate in
+# k3s-personal-servers then picks the new tag up and deploys it.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # A GitHub App token instead of GITHUB_TOKEN: PRs and tags created with
+      # GITHUB_TOKEN do not trigger workflows, so the release PR would never get
+      # the checks required by the main ruleset and the tag would never build.
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+
+      - name: Run release-please
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

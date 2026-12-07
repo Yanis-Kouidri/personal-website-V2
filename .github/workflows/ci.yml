@@ -3,6 +3,9 @@ name: CI/CD Pipeline
 on:
   push:
     branches: [main]
+    # Release tags created by release-please: the only builds that push a
+    # version tag. Path filters are not evaluated for tag pushes.
+    tags: ["v*"]
     paths-ignore:
       - "README.md"
       - ".gitignore"
@@ -95,15 +98,29 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Extract metadata (version & image name)
+      - name: Extract metadata (image name & tags)
         id: meta
         run: |
           VERSION=$(jq -r .version package.json)
           OWNER_LC=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           REPO_NAME_LC=$(echo "${{ github.event.repository.name }}" | tr '[:upper:]' '[:lower:]')
 
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          # Version tags are immutable: only a release tag (vX.Y.Z) pushes
+          # X.Y.Z and latest. Every other build is only tagged with its commit,
+          # plus "main" for the tip of main.
+          TAGS="sha-${GITHUB_SHA}"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $VERSION"
+              exit 1
+            fi
+            TAGS="$VERSION latest $TAGS"
+          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            TAGS="main $TAGS"
+          fi
+
           echo "image=$OWNER_LC/$REPO_NAME_LC" >> "$GITHUB_OUTPUT"
+          echo "tags=$TAGS" >> "$GITHUB_OUTPUT"
 
       - name: Connect to GitHub Container Registry
         uses: redhat-actions/podman-login@50c2d9a331bb67c8fdab99b86455fad05e2e3252 # v2.0
@@ -119,10 +136,7 @@ jobs:
           image: ${{ steps.meta.outputs.image }}
           context: .
           platforms: linux/amd64
-          tags: |
-            latest
-            ${{ steps.meta.outputs.version }}
-            sha-${{ github.sha }}
+          tags: ${{ steps.meta.outputs.tags }}
           containerfiles: |
             ./Containerfile
 
@@ -172,10 +186,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" == "push" ]; then
             echo "Image built and pushed on GHCR."
-            echo "Image pushed:"
-            echo "${{ steps.meta.outputs.image }}:latest"
-            echo "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}"
-            echo "${{ steps.meta.outputs.image }}:sha-${{ github.sha }}"
+            echo "Image pushed: ${{ steps.meta.outputs.image }} with tags ${{ steps.meta.outputs.tags }}"
           else
             echo "Image built but not pushed (tests PR)"
           fi
