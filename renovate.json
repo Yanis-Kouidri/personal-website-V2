@@ -2,7 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "minimumReleaseAge": "3 days",
-  "platformAutomerge": false,
+  "platformAutomerge": true,
   "automergeType": "pr",
   "automergeStrategy": "merge-commit",
   "lockFileMaintenance": {
@@ -11,9 +11,14 @@
   },
   "packageRules": [
     {
-      "description": "Automerge non-major updates once CI passes",
+      "description": "Automerge non-major updates once the required CI checks pass",
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "automerge": true
+    },
+    {
+      "description": "Lock file maintenance refreshes transitive dependencies that are always newer than 3 days, so the release age check would never pass",
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "minimumReleaseAge": null
     },
     {
       "description": "TypeScript 7 is not yet supported by astro check and typescript-eslint",
