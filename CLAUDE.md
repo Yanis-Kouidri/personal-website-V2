@@ -48,3 +48,7 @@ Custom Astro integration (not from npm) that hooks into `astro:build:done`: it w
 ### Deployment
 
 `Containerfile` builds via Bun, then copies `dist/` plus the generated `csp_header.caddy` into a Caddy image (`Caddyfile`) that serves the static site on port 8080 with security headers, `/healthz` and `/ready` endpoints, and a localized 404 page (real 404 status) via `handle_errors`.
+
+### Releases
+
+Do not bump `package.json` by hand. `.github/workflows/release.yml` runs release-please (`release-please-config.json`, `.release-please-manifest.json`) on every push to `main`: it keeps a `chore: release X.Y.Z` PR (version bump + `CHANGELOG.md`) up to date from conventional commits — `fix`/`feat` cut a release (patch-only while pre-1.0), `chore`/`ci`/`docs` do not. Merging that PR creates the `vX.Y.Z` tag; the tag build is the only one that pushes the `X.Y.Z` and `latest` image tags (other builds push `sha-<commit>`, plus `main`). Renovate in the `k3s-personal-servers` repo then opens and automerges the deployment bump. Renovate commits base image (`Containerfile`) updates as `fix` so they get released.
