@@ -7,15 +7,20 @@ on:
       - "README.md"
       - ".gitignore"
       - "docs/**"
+  # No paths-ignore on pull requests: the checks are required by the main
+  # ruleset, so they must report on every PR or it could never be merged.
   pull_request:
     branches: [main]
-    paths-ignore:
-      - "README.md"
-      - ".gitignore"
-      - "docs/**"
+  # Weekly run on main: catches new CVEs (bun audit, Trivy) and expired
+  # .trivyignore.yaml exceptions even when no PR is open. Never pushes images.
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # The event is part of the key so a scheduled run never cancels a push run
+  # that is publishing the image.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
