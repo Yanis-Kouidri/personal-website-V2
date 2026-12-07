@@ -1,4 +1,4 @@
-FROM docker.io/oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a AS build
+FROM docker.io/oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS build
 WORKDIR /usr/src/app
 
 COPY package.json bun.lock ./
@@ -7,7 +7,7 @@ COPY . .
 ENV NODE_ENV=production
 RUN bun run build
 
-FROM docker.io/library/caddy:2.11.7-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f AS release
+FROM docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 AS release
 
 # Alpine fixes ship before the upstream image is rebuilt: apply them at build
 # time so the Trivy scan does not block on already patched packages.
