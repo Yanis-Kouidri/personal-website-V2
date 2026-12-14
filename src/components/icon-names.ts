@@ -11,6 +11,7 @@ export const ICON_NAMES = [
   "GraduationCap",
   "Linkedin",
   "Mail",
+  "University",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
