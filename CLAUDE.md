@@ -8,9 +8,9 @@ Personal portfolio site ([kouidri.fr](https://www.kouidri.fr)) built with Astro 
 
 ## Commands
 
-Package manager/runtime is **Bun**. Do not use npm, yarn, or pnpm.
+Package manager/runtime is **Bun**. Do not use npm, yarn, or pnpm. CI uses **Node 26** (`ci.yml`) and the Bun version pinned in the `Containerfile`; match them locally.
 
-- `bun run dev` — start dev server (opens browser)
+- `bun run dev` — start dev server on `http://localhost:4321` (opens browser). Astro 7 runs it as a background daemon and the command returns at once: manage it with `bunx astro dev status` / `bunx astro dev logs` / `bunx astro dev stop`
 - `bun run build` — production build (also runs the CSP hash post-build step, see below)
 - `bun run preview` — preview the production build
 - `bun run typecheck` / `bun run typecheck:watch` — `astro check`
@@ -22,6 +22,8 @@ Package manager/runtime is **Bun**. Do not use npm, yarn, or pnpm.
 - Run a single test file: `bun run test astro-csp-hash.test.js` or `bunx vitest run src/content/skills-data.test.ts`
 
 Husky + lint-staged run ESLint/Prettier on staged files at commit time (`lint-staged.config.js`).
+
+Before calling a change done, run what the CI `quality-check` job runs: `bun run test`, `bun audit --audit-level=high`, `bun run format`, `bun run lint`, `bun run typecheck`. CI also lints the `Containerfile` with Hadolint, runs CodeQL, and scans the built image with Trivy (exceptions in `.trivyignore.yaml`) before a container smoke test.
 
 ## Architecture
 
@@ -43,7 +45,7 @@ Husky + lint-staged run ESLint/Prettier on staged files at commit time (`lint-st
 
 ### CSP header generation (`astro-csp-hash.js`)
 
-Custom Astro integration (not from npm) that hooks into `astro:build:done`: it walks the built `dist/` HTML, extracts inline `<script>` bodies, computes `sha256-` hashes, and writes a full CSP directive string to `csp_header.caddy` at the repo root. This file is `import`ed by the `Caddyfile` at runtime. If you add inline scripts to a page, no manual CSP update is needed — it's regenerated on every build. The integration's core functions (`extractScriptHashes`, `collectHashesFromDir`, `buildCspDirectives`) are unit-tested in `astro-csp-hash.test.js` and covered by an integration test that runs an actual build.
+Custom Astro integration (not from npm) that hooks into `astro:build:done`: it walks the built `dist/` HTML, extracts inline `<script>` bodies, computes `sha256-` hashes, and writes a full CSP directive string to `csp_header.caddy` at the repo root. This file is `import`ed by the `Caddyfile` at runtime. If you add inline scripts to a page, no manual CSP update is needed — it's regenerated on every build. The integration's core functions (`extractScriptHashes`, `collectHashesFromDir`, `buildCspDirectives`) are unit-tested in `astro-csp-hash.test.js`, which also calls the integration's `astro:build:done` hook on a temporary fixture directory (no real Astro build is run).
 
 ### Deployment
 

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(bun install --frozen-lockfile)",
+      "Bash(bun run build)",
+      "Bash(bun run preview)",
+      "Bash(bun run dev)",
+      "Bash(bun run test)",
+      "Bash(bun run test *)",
+      "Bash(bunx vitest run *)",
+      "Bash(bun run lint)",
+      "Bash(bun run typecheck)",
+      "Bash(bun run format)",
+      "Bash(bun run format:fix)",
+      "Bash(bun run optimize:svg)",
+      "Bash(bun audit *)",
+      "Bash(bunx astro dev status)",
+      "Bash(bunx astro dev logs)",
+      "Bash(bunx astro dev stop)"
+    ]
+  }
+}
