@@ -15,3 +15,14 @@ vulnerabilities:
       the templates and markdown handlers, which the Caddyfile does not use:
       file_server sends the static files without parsing them.
     expired_at: 2027-01-07
+
+  # Go dependencies of caddy 2.11.9 (still the latest release as of 2026-12-14).
+  - id: CVE-2026-116591
+    paths:
+      - usr/bin/caddy
+    statement: >-
+      DoS in the zstd decoder of github.com/klauspost/compress (fixed in
+      1.20.2). The Caddyfile only uses zstd to compress responses
+      (`encode gzip zstd`) and never decompresses client input: no
+      reverse_proxy or request_body decoding, only file_server.
+    expired_at: 2027-01-14
