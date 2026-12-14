@@ -5,6 +5,7 @@ import {
   FileText,
   GraduationCap,
   Mail,
+  University,
 } from "@lucide/astro";
 import GithubIcon from "./GithubIcon.astro";
 import type { IconName } from "./icon-names";
@@ -18,4 +19,5 @@ export const ICONS = {
   GraduationCap,
   Linkedin: LinkedinIcon,
   Mail,
+  University,
 } satisfies Record<IconName, unknown>;
